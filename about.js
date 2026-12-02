@@ -361,15 +361,29 @@
       return;
     }
 
-    // Locked 60-120 FPS hardware-accelerated requestAnimationFrame loop
+    // Locked 60-120 FPS hardware-accelerated requestAnimationFrame loop (pauses cleanly when tab hidden)
     let startTime = null;
+    let rafId = null;
     function tick(now) {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
       if (startTime === null) startTime = now;
       updateKinematics(now - startTime);
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     }
 
-    requestAnimationFrame(tick);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+
+    rafId = requestAnimationFrame(tick);
   }
 
   /* ==========================================================================

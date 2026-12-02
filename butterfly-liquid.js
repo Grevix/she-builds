@@ -75,11 +75,35 @@
     }
   }
 
+  let stageRect = null;
+  function updateStageRect() {
+    stageRect = stage.getBoundingClientRect();
+  }
+  window.addEventListener('resize', () => { stageRect = null; }, { passive: true });
+  window.addEventListener('scroll', () => { stageRect = null; }, { passive: true });
+
+  let rafId = null;
+  function ensureRunning() {
+    if (rafId === null && imagesReady === 2 && lockedSimulationTimeMs === null && !document.hidden) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!document.hidden && (pointer.active || nodes.length > 0)) {
+      ensureRunning();
+    }
+  });
+
   window.addEventListener(
     'pointermove',
     (e) => {
-      const rect = stage.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      if (!stageRect || stageRect.width === 0) updateStageRect();
+      const rect = stageRect;
+      if (!rect || rect.width === 0 || rect.height === 0) return;
 
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = (e.clientY - rect.top) / rect.height;
@@ -98,6 +122,7 @@
         pointer.targetX = nx;
         pointer.targetY = ny;
         pointer.lastMoveTime = now;
+        ensureRunning();
       } else {
         pointer.active = false;
       }
@@ -143,11 +168,15 @@
   // 2. Natural Bubble-Free WebGL Fluid Shader
   //    (Simplex Noise & waterWave from shadergradient + soft refraction from liquid-glass-js)
   // =========================================================================
+  const isBrushTest = new URLSearchParams(window.location.search).has('brush');
   const gl = canvas.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: false,
-    antialias: true,
-    preserveDrawingBuffer: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: isBrushTest,
+    powerPreference: 'high-performance',
   });
 
   const vsSource = `
@@ -514,10 +543,14 @@
   const nodesPosData = new Float32Array(MAX_NODES * 4);
   const nodesMetaData = new Float32Array(MAX_NODES * 4);
 
+  const activeNodes = [];
+
   function resizeWebGL() {
     if (!useWebGL || !gl) return;
-    const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!stageRect || stageRect.width === 0) updateStageRect();
+    const rect = stageRect;
+    if (!rect || rect.width === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -526,11 +559,11 @@
       gl.viewport(0, 0, w, h);
     }
   }
-  window.addEventListener('resize', resizeWebGL);
+  window.addEventListener('resize', resizeWebGL, { passive: true });
 
   function renderFrame(nowMs) {
+    rafId = null;
     if (imagesReady < 2) {
-      if (lockedSimulationTimeMs === null) requestAnimationFrame(renderFrame);
       return;
     }
 
@@ -545,7 +578,7 @@
       }
     }
 
-    const activeNodes = [];
+    activeNodes.length = 0;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       const age = Math.max(0, (effectiveTime - n.born) / STROKE_LIFETIME_MS);
@@ -598,8 +631,9 @@
       renderFallback2D(activeNodes, effectiveTime);
     }
 
-    if (lockedSimulationTimeMs === null) {
-      requestAnimationFrame(renderFrame);
+    // Stop idle rAF completely once stroke fades out; re-wakes on next pointermove
+    if (lockedSimulationTimeMs === null && !document.hidden && (pointer.active || activeNodes.length > 0)) {
+      rafId = requestAnimationFrame(renderFrame);
     }
   }
 

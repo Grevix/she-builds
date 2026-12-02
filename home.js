@@ -67,6 +67,7 @@
     },
     onComplete: () => {
       if (btnPlayPause) btnPlayPause.textContent = '↺';
+      gsap.set(chars, { clearProps: 'willChange' });
     }
   });
 
