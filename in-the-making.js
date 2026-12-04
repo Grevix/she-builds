@@ -196,19 +196,19 @@
     });
   }
 
-  // Lush layered meadow grass blades
+  // Lush layered meadow grass blades (low, fine, delicate scale along bottom)
   const grassBlades = [];
   const grassPalette = ['#415338', '#586E4B', '#738A61', '#95AA7C', '#CBB67E'];
-  for (let i = 0; i < 310; i++) {
-    const gx = (i / 310) * BW + (rng() - 0.5) * 10;
-    const hillBase = BH - 56 + Math.sin((gx / BW) * Math.PI * 1.45) * 20;
-    const gy = hillBase + rng() * 72;
+  for (let i = 0; i < 340; i++) {
+    const gx = (i / 340) * BW + (rng() - 0.5) * 8;
+    const hillBase = BH - 28 + Math.sin((gx / BW) * Math.PI * 1.45) * 10;
+    const gy = hillBase + rng() * 34;
     grassBlades.push({
       x: gx,
       y: gy,
-      h: 36 + rng() * 62,
-      w: 2.0 + rng() * 2.2,
-      phase: gx * 0.014 + rng() * 0.8,
+      h: 14 + rng() * 22,
+      w: 1.3 + rng() * 1.4,
+      phase: gx * 0.018 + rng() * 0.8,
       col: grassPalette[Math.floor(rng() * grassPalette.length)],
     });
   }
@@ -306,8 +306,8 @@
       bctx.drawImage(c.sprite, c.x + sx - w / 2, c.y + sy - h / 2, w, h);
     }
 
-    // 3. Rich rolling meadow hill
-    const hillGrad = bctx.createLinearGradient(0, BH - 110, 0, BH);
+    // 3. Rich rolling meadow hill (low, subtle horizon)
+    const hillGrad = bctx.createLinearGradient(0, BH - 52, 0, BH);
     hillGrad.addColorStop(0, '#8FA373');
     hillGrad.addColorStop(0.5, '#647951');
     hillGrad.addColorStop(1, '#3D4F33');
@@ -315,7 +315,7 @@
     bctx.beginPath();
     bctx.moveTo(0, BH);
     for (let x = 0; x <= BW; x += 24) {
-      const y = BH - 58 + Math.sin((x / BW) * Math.PI * 1.45) * 20;
+      const y = BH - 28 + Math.sin((x / BW) * Math.PI * 1.45) * 10;
       bctx.lineTo(x, y);
     }
     bctx.lineTo(BW, BH);
@@ -325,7 +325,7 @@
     // 4. Wind-swept grass blades
     for (let i = 0; i < grassBlades.length; i++) {
       const g = grassBlades[i];
-      const lean = Math.sin(world.windPhase + g.phase) * (8 + world.wind * 15) + world.wind * 9;
+      const lean = Math.sin(world.windPhase + g.phase) * (4 + world.wind * 8) + world.wind * 5;
       bctx.strokeStyle = g.col;
       bctx.lineWidth = g.w;
       bctx.lineCap = 'round';
@@ -504,15 +504,6 @@
       duration: 0.95,
       stagger: 0.1,
       delay: 0.12,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-    });
-
-    gsap.from('.making-footer', {
-      y: 10,
-      opacity: 0,
-      duration: 0.85,
-      delay: 0.35,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });
