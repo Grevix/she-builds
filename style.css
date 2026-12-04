@@ -153,8 +153,26 @@ a, button, [role="button"], input, label,
   color: var(--color-crimson);
 }
 
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-0.35 * var(--u));
+  height: 1.5px;
+  background-color: var(--color-crimson);
+  border-radius: 1px;
+}
+
 .nav-link:hover {
   color: var(--color-crimson);
+}
+
+.nav-link:focus-visible,
+.btn-apply-pill:focus-visible,
+.hero-terms-link:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 3px;
 }
 
 /* Far Right Apply Pill Button */
@@ -371,6 +389,45 @@ a, button, [role="button"], input, label,
   background-color: var(--color-rule);
   margin-top: calc(1.4 * var(--u));
   border-radius: 1px;
+}
+
+/* Lower-Right Cohort Meta Eyebrow */
+.hero-meta-eyebrow {
+  position: absolute;
+  bottom: 13.5%;
+  right: 5.8%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(0.55 * var(--u));
+  padding-top: calc(0.95 * var(--u));
+  border-top: 1px solid rgba(24, 24, 24, 0.12);
+  pointer-events: auto;
+}
+
+.meta-kicker {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: calc(1.02 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-terms-link {
+  font-family: var(--font-sans);
+  font-size: calc(1.18 * var(--u));
+  font-weight: 500;
+  color: var(--color-crimson);
+  text-decoration: none;
+  letter-spacing: 0.015em;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.hero-terms-link:hover {
+  opacity: 0.78;
+  transform: translateY(-1px);
 }
 
 /* ==========================================================================
